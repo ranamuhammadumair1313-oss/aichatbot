@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Umair Studio AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F8FA;--white:#FFFFFF;--surface:#F0F2F5;
+  --border:#E4E7ED;--border-light:#EFF1F5;
+  --text:#111318;--text-2:#4B5263;--text-3:#9099AA;
+  --accent:#4F6EF7;--accent-light:#EEF1FE;--accent-dark:#3A57E0;
+  --green:#22C55E;--green-light:#F0FDF4;
+  --red:#EF4444;--red-light:#FEF2F2;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 12px rgba(0,0,0,.08);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.1);
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px;
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--text);overflow:hidden}
+.app{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:256px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:50}
+.sb-top{padding:18px 14px 14px;border-bottom:1px solid var(--border-light)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.b-icon{width:36px;height:36px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;box-shadow:0 2px 8px rgba(79,110,247,.3)}
+.b-name{font-size:13.5px;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.b-sub{font-size:10.5px;color:var(--text-3);margin-top:1px}
+.new-btn{width:100%;padding:9px 14px;border-radius:var(--r8);background:var(--accent);border:none;color:#fff;font-family:var(--font);font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,transform .1s;box-shadow:0 2px 8px rgba(79,110,247,.25)}
+.new-btn:hover{background:var(--accent-dark)}.new-btn:active{transform:scale(.98)}
+
+.sb-sec{padding:12px 14px 5px}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.subj-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sj{padding:6px 7px;border-radius:var(--r8);border:1px solid var(--border);background:var(--bg);font-family:var(--font);font-size:11px;font-weight:500;color:var(--text-2);cursor:pointer;text-align:left;display:flex;align-items:center;gap:4px;transition:all .14s}
+.sj:hover,.sj.on{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.sj.on{font-weight:700}
+
+.hist-list{flex:1;overflow-y:auto;padding:5px 8px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.h-item{padding:7px 9px;border-radius:var(--r8);cursor:pointer;font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s;display:flex;align-items:center;gap:6px}
+.h-item:hover{background:var(--surface)}
+.h-icon{font-size:12px;flex-shrink:0;opacity:.55}
+
+.sb-foot{padding:11px 14px;border-top:1px solid var(--border-light);display:flex;align-items:center;gap:7px}
+.model-chip{display:inline-flex;align-items:center;gap:5px;background:var(--green-light);color:var(--green);border:1px solid #BBF7D0;border-radius:20px;font-size:10px;font-weight:700;padding:3px 9px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+
+/* TOPBAR */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 18px;height:52px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ham{display:none;width:32px;height:32px;border-radius:var(--r8);background:var(--surface);border:none;cursor:pointer;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0;transition:background .12s}
+.ham:hover{background:var(--border)}
+.tb-title{flex:1;font-size:13.5px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-btn{width:32px;height:32px;border-radius:var(--r8);background:var(--surface);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-2);transition:all .12s}
+.tb-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+
+/* CHAT */
+.chat{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+
+/* WELCOME */
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 16px;animation:fu .4s ease}
+.w-icon{font-size:42px;margin-bottom:14px;animation:fl 3s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.welcome h2{font-size:22px;font-weight:700;letter-spacing:-.03em;margin-bottom:7px}
+.welcome p{font-size:13.5px;color:var(--text-2);max-width:360px;line-height:1.6;margin-bottom:24px}
+.sug-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:500px}
+.sug{background:var(--white);border:1px solid var(--border);border-radius:var(--r12);padding:12px 13px;cursor:pointer;text-align:left;transition:all .17s;box-shadow:var(--shadow-sm)}
+.sug:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-1px)}
+.sug-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.sug-ic{font-size:16px}.sug-lb{font-size:12px;font-weight:700;color:var(--text)}
+.sug-ds{font-size:11px;color:var(--text-3);line-height:1.5}
+
+/* MESSAGES */
+.msg{display:flex;gap:9px;animation:fu .22s ease}
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.av{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px}
+.av.ai{background:var(--accent);box-shadow:0 2px 8px rgba(79,110,247,.25)}
+.av.user{background:var(--surface);border:1px solid var(--border)}
+.bub{max-width:74%;border-radius:var(--r12);font-size:13.5px;line-height:1.7;box-shadow:var(--shadow-sm)}
+.bub.ai{background:var(--white);border:1px solid var(--border);color:var(--text);padding:12px 15px;border-radius:4px 14px 14px 14px}
+.bub.user{background:var(--accent);color:#fff;padding:10px 14px;border-radius:14px 4px 14px 14px;box-shadow:0 3px 12px rgba(79,110,247,.3)}
+
+.msg-img{max-width:200px;border-radius:9px;border:2px solid rgba(255,255,255,.2);display:block;margin-bottom:7px}
+.user .msg-img{border-color:rgba(255,255,255,.25)}
+
+.stag{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;letter-spacing:.04em;background:var(--accent-light);color:var(--accent);border-radius:20px;padding:2px 8px;margin-bottom:6px}
+
+/* markdown */
+.bub.ai h1,.bub.ai h2,.bub.ai h3{font-weight:700;color:var(--text);margin:11px 0 4px;line-height:1.3}
+.bub.ai h1{font-size:15px}.bub.ai h2{font-size:14px}.bub.ai h3{font-size:13px;color:var(--accent)}
+.bub.ai p{margin-bottom:8px}.bub.ai p:last-child{margin-bottom:0}
+.bub.ai strong{font-weight:700;color:var(--accent)}
+.bub.ai em{color:var(--text-2);font-style:italic}
+.bub.ai ul,.bub.ai ol{padding-left:17px;margin:5px 0}
+.bub.ai li{margin-bottom:3px}
+.bub.ai code{background:var(--accent-light);color:var(--accent);padding:1px 6px;border-radius:5px;font-size:12.5px;font-family:monospace}
+.bub.ai pre{background:#1B1F27;border-radius:9px;padding:12px;overflow-x:auto;margin:7px 0;position:relative}
+.bub.ai pre code{background:none;color:#e5e7eb;padding:0;font-size:12px}
+.bub.ai blockquote{border-left:3px solid var(--accent);padding-left:11px;color:var(--text-2);margin:7px 0;font-style:italic}
+.bub.ai table{width:100%;border-collapse:collapse;margin:7px 0;font-size:12px}
+.bub.ai th,.bub.ai td{padding:6px 10px;border:1px solid var(--border);text-align:left}
+.bub.ai th{background:var(--surface);font-weight:600;color:var(--accent)}
+.bub.ai a{color:var(--accent)}
+
+.copy-btn{position:absolute;top:7px;right:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:5px;color:#9ca3af;font-size:10px;padding:2px 8px;cursor:pointer;transition:all .12s;font-family:var(--font)}
+.copy-btn:hover{color:#fff;background:rgba(255,255,255,.15)}
+
+/* TYPING */
+.typing{display:flex;gap:4px;align-items:center;padding:3px 0}
+.td{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:bnc 1.1s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.17s;background:#818CF8}
+.td:nth-child(3){animation-delay:.34s;background:#A78BFA}
+@keyframes bnc{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+
+/* INPUT AREA */
+.inp-wrap{padding:10px 18px 14px;background:var(--white);border-top:1px solid var(--border);flex-shrink:0}
+
+.opts{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap}
+.oc{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--text-2);cursor:pointer;transition:all .12s;display:flex;align-items:center;gap:4px}
+.oc:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.oc.on{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+
+/* image preview bar */
+.img-bar{display:none;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);padding:7px 11px;margin-bottom:8px}
+.img-bar.show{display:flex}
+.prev-thumb{width:38px;height:38px;border-radius:6px;object-fit:cover;border:1px solid var(--border)}
+.prev-name{flex:1;font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-img{background:none;border:none;color:var(--text-3);cursor:pointer;font-size:18px;line-height:1;padding:1px;transition:color .12s}
+.rm-img:hover{color:var(--red)}
+
+.inp-box{display:flex;align-items:flex-end;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r12);padding:9px 11px;transition:border-color .15s,box-shadow .15s}
+.inp-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,110,247,.1)}
+#ui{flex:1;background:none;border:none;outline:none;resize:none;color:var(--text);font-family:var(--font);font-size:13.5px;line-height:1.5;max-height:110px;scrollbar-width:none}
+#ui::placeholder{color:var(--text-3)}
+.inp-acts{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.img-btn{width:32px;height:32px;border-radius:var(--r8);background:var(--white);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .12s;flex-shrink:0}
+.img-btn:hover{border-color:var(--accent);background:var(--accent-light)}
+.img-btn.has{border-color:var(--green);background:var(--green-light)}
+.send-btn{width:34px;height:34px;border-radius:var(--r8);background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .14s;flex-shrink:0;box-shadow:0 2px 8px rgba(79,110,247,.3)}
+.send-btn:hover{background:var(--accent-dark);transform:scale(1.05)}
+.send-btn:active{transform:scale(.95)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.hint{font-size:10px;color:var(--text-3);text-align:center;margin-top:7px}
+
+.err-bub{background:var(--red-light);border:1px solid #FECACA;border-radius:var(--r12);padding:11px 14px;font-size:13px;color:var(--red);max-width:74%}
+
+/* OVERLAY */
+.ovr{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.22);backdrop-filter:blur(2px)}
+.ovr.show{display:block}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .ham{display:flex}
+  .sug-grid{grid-template-columns:1fr}
+  .bub{max-width:88%}
+  .chat{padding:12px}
+  .inp-wrap{padding:8px 12px 12px}
+  .topbar{padding:0 12px}
+}
+</style>
+</head>
+<body>
+<div class="ovr" id="ovr" onclick="closeSb()"></div>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sb">
+  <div class="sb-top">
+    <div class="brand">
+      <div class="b-icon">🎓</div>
+      <div><div class="b-name">Umair Studio AI</div><div class="b-sub">Smart Tutor</div></div>
+    </div>
+    <button class="new-btn" onclick="newChat()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Chat
+    </button>
+  </div>
+
+  <div class="sb-sec">
+    <div class="sec-lbl">Subjects</div>
+    <div class="subj-grid" id="sjGrid">
+      <button class="sj" data-s="Math" onclick="pickS(this)">🔢 Math</button>
+      <button class="sj" data-s="Physics" onclick="pickS(this)">⚛️ Physics</button>
+      <button class="sj" data-s="Chemistry" onclick="pickS(this)">🧪 Chemistry</button>
+      <button class="sj" data-s="Biology" onclick="pickS(this)">🧬 Biology</button>
+      <button class="sj" data-s="English" onclick="pickS(this)">📝 English</button>
+      <button class="sj" data-s="Hindi" onclick="pickS(this)">📖 Hindi</button>
+      <button class="sj" data-s="History" onclick="pickS(this)">🏛️ History</button>
+      <button class="sj" data-s="Computer" onclick="pickS(this)">💻 Computer</button>
+    </div>
+  </div>
+
+  <div class="sb-sec"><div class="sec-lbl">Recent Chats</div></div>
+  <div class="hist-list" id="hList"><div style="font-size:11.5px;color:var(--text-3);padding:2px 4px">No history yet</div></div>
+
+  <div class="sb-foot">
+    <div class="model-chip"><div class="dot"></div>Gemini 2.5 Flash · Free</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <button class="ham" id="hamBtn" onclick="togSb()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="tb-title" id="ttl">New Chat</span>
+    <button class="tb-btn" onclick="newChat()" title="Clear chat">🗑️</button>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="w-icon">🎓</div>
+      <h2>Umair Studio AI</h2>
+      <p>Apna sawaal poochho — text mein ya <strong>photo upload</strong> karke!<br>Math, Science, Hindi, English — sab subjects.</p>
+      <div class="sug-grid">
+        <div class="sug" onclick="qa('Pythagoras theorem step by step explain karo')">
+          <div class="sug-top"><span class="sug-ic">📐</span><span class="sug-lb">Math Problem</span></div>
+          <div class="sug-ds">Equations, algebra, geometry solve karein</div>
+        </div>
+        <div class="sug" onclick="qa('Newton ke 3 laws of motion Hindi mein batao')">
+          <div class="sug-top"><span class="sug-ic">⚛️</span><span class="sug-lb">Physics</span></div>
+          <div class="sug-ds">Forces, energy, waves, electricity</div>
+        </div>
+        <div class="sug" onclick="qa('Write an essay on My School in 200 words')">
+          <div class="sug-top"><span class="sug-ic">✍️</span><span class="sug-lb">English Writing</span></div>
+          <div class="sug-ds">Essays, grammar, comprehension</div>
+        </div>
+        <div class="sug" onclick="qa('DNA aur RNA mein kya fark hai?')">
+          <div class="sug-top"><span class="sug-ic">🧬</span><span class="sug-lb">Biology</span></div>
+          <div class="sug-ds">Cells, genetics, human body</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="inp-wrap">
+    <div class="opts">
+      <div class="oc on" id="oc-lang" onclick="tog('lang')">🌐 Hinglish</div>
+      <div class="oc" id="oc-step" onclick="tog('step')">📋 Step-by-step</div>
+      <div class="oc" id="oc-easy" onclick="tog('easy')">💡 Simple</div>
+    </div>
+
+    <div class="img-bar" id="imgBar">
+      <img class="prev-thumb" id="prevThumb" src="" alt=""/>
+      <span class="prev-name" id="prevName">image.jpg</span>
+      <button class="rm-img" onclick="rmImg()" title="Remove">×</button>
+    </div>
+
+    <div class="inp-box">
+      <textarea id="ui" rows="1" placeholder="Sawaal likho ya image upload karo..." onkeydown="onK(event)" oninput="rsz(this)"></textarea>
+      <div class="inp-acts">
+        <input type="file" id="fi" accept="image/*" style="display:none" onchange="onF(event)"/>
+        <button class="img-btn" id="imgBtn" onclick="document.getElementById('fi').click()" title="Upload image 📷">📷</button>
+        <button class="send-btn" id="sBtn" onclick="send()" title="Send">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="hint">Enter to send · Shift+Enter new line · 📷 image attach kar sakte ho</div>
+  </div>
+</main>
+</div>
+
+<script>
+const API_KEY = 'AIzaSyBIWjK6xqSLB_iaIReatxxdXbyHHf8AgTE';
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+
+let msgs=[], subj='', opts={lang:true,step:false,easy:false};
+let busy=false, imgB64=null, imgMime='image/jpeg';
+let hist=JSON.parse(localStorage.getItem('usa2')|| '[]');
+
+renderHist();
+
+// Subject
+function pickS(el){
+  const s=el.dataset.s;
+  document.querySelectorAll('.sj').forEach(b=>b.classList.remove('on'));
+  if(subj===s){subj='';}else{el.classList.add('on');subj=s;}
+}
+
+// Opts
+function tog(k){opts[k]=!opts[k];document.getElementById('oc-'+k).classList.toggle('on',opts[k]);}
+
+// Sidebar
+function togSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('ovr').classList.toggle('show');}
+function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('ovr').classList.remove('show');}
+
+// New chat
+function newChat(){
+  msgs=[];imgB64=null;
+  document.getElementById('fi').value='';
+  document.getElementById('imgBar').classList.remove('show');
+  document.getElementById('imgBtn').classList.remove('has');
+  document.querySelectorAll('.sj').forEach(b=>b.classList.remove('on'));
+  subj='';
+  document.getElementById('ttl').textContent='New Chat';
+  document.getElementById('chat').innerHTML=`
+  <div class="welcome" id="welcome">
+    <div class="w-icon">🎓</div>
+    <h2>Umair Studio AI</h2>
+    <p>Apna sawaal poochho — text mein ya <strong>photo upload</strong> karke!<br>Math, Science, Hindi, English — sab subjects.</p>
+    <div class="sug-grid">
+      <div class="sug" onclick="qa('Pythagoras theorem step by step explain karo')"><div class="sug-top"><span class="sug-ic">📐</span><span class="sug-lb">Math Problem</span></div><div class="sug-ds">Equations, algebra, geometry solve karein</div></div>
+      <div class="sug" onclick="qa('Newton ke 3 laws of motion Hindi mein batao')"><div class="sug-top"><span class="sug-ic">⚛️</span><span class="sug-lb">Physics</span></div><div class="sug-ds">Forces, energy, waves, electricity</div></div>
+      <div class="sug" onclick="qa('Write an essay on My School in 200 words')"><div class="sug-top"><span class="sug-ic">✍️</span><span class="sug-lb">English Writing</span></div><div class="sug-ds">Essays, grammar, comprehension</div></div>
+      <div class="sug" onclick="qa('DNA aur RNA mein kya fark hai?')"><div class="sug-top"><span class="sug-ic">🧬</span><span class="sug-lb">Biology</span></div><div class="sug-ds">Cells, genetics, human body</div></div>
+    </div>
+  </div>`;
+  closeSb();
+}
+
+// Image
+function onF(e){
+  const f=e.target.files[0]; if(!f)return;
+  imgMime=f.type||'image/jpeg';
+  document.getElementById('prevName').textContent=f.name;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const d=ev.target.result;
+    imgB64=d.split(',')[1];
+    document.getElementById('prevThumb').src=d;
+    document.getElementById('imgBar').classList.add('show');
+    document.getElementById('imgBtn').classList.add('has');
+  };
+  r.readAsDataURL(f);
+}
+function rmImg(){
+  imgB64=null;
+  document.getElementById('fi').value='';
+  document.getElementById('imgBar').classList.remove('show');
+  document.getElementById('imgBtn').classList.remove('has');
+}
+
+function qa(t){document.getElementById('ui').value=t;send();}
+
+// SEND
+async function send(){
+  const inp=document.getElementById('ui');
+  const text=inp.value.trim();
+  if((!text&&!imgB64)||busy)return;
+  inp.value='';rsz(inp);
+
+  const w=document.getElementById('welcome');
+  if(w)w.remove();
+
+  if(msgs.length===0&&text)
+    document.getElementById('ttl').textContent=text.slice(0,40)+(text.length>40?'…':'');
+
+  addUser(text,imgB64);
+
+  const parts=[];
+  if(imgB64) parts.push({inline_data:{mime_type:imgMime,data:imgB64}});
+  parts.push({text:text||'Please analyze and solve what is shown in this image.'});
+  msgs.push({role:'user',parts});
+
+  const si=imgB64; rmImg();
+
+  const tid=addTyping();
+  busy=true;
+  document.getElementById('sBtn').disabled=true;
+
+  let sys=`You are Umair Studio AI — a warm, expert educational tutor for Indian students (Class 1 to college).
+Created by Umair Studio.
+Subjects: Mathematics, Physics, Chemistry, Biology, Hindi, English, History, Geography, Computer Science, Economics.
+Be encouraging, clear, thorough, and friendly. Always end with a helpful tip or motivational note.
+Use markdown formatting: **bold** for key terms, ## for sections, - for bullet lists, code blocks for formulas/code.`;
+  if(subj) sys+=`\nFocus subject: ${subj}.`;
+  if(opts.lang) sys+=`\nRespond in Hinglish — friendly mix of Hindi and English. Use English for technical terms, Hindi for natural explanation.`;
+  else sys+=`\nRespond in clear, simple English.`;
+  if(opts.step) sys+=`\nAlways solve with numbered step-by-step method.`;
+  if(opts.easy) sys+=`\nExplain very simply with analogies and examples, as if teaching a child.`;
+  if(si) sys+=`\nThe student has uploaded an image (could be a question, textbook page, diagram, or problem). Carefully analyze it and provide a complete, helpful answer.`;
+
+  try{
+    const res=await fetch(API_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system_instruction:{parts:[{text:sys}]},
+        contents:msgs,
+        generationConfig:{temperature:0.7,maxOutputTokens:2048}
+      })
+    });
+    removeTyping(tid);
+    if(!res.ok){
+      const err=await res.json();
+      addErr(err?.error?.message||'API error. Check key.');
+      msgs.pop();
+    }else{
+      const data=await res.json();
+      const reply=data?.candidates?.[0]?.content?.parts?.[0]?.text||'Response nahi mila, dobara try karo.';
+      msgs.push({role:'model',parts:[{text:reply}]});
+      addAI(reply);
+      if(msgs.length===2) saveH(text||'Image question');
+    }
+  }catch(e){
+    removeTyping(tid);
+    addErr('Network error: '+e.message);
+    msgs.pop();
+  }
+  busy=false;
+  document.getElementById('sBtn').disabled=false;
+  inp.focus();
+}
+
+// Renderers
+function addUser(text,b64){
+  const chat=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='msg user';
+  let imgH='';
+  if(b64) imgH=`<img class="msg-img" src="data:${imgMime};base64,${b64}" alt="uploaded"/>`;
+  d.innerHTML=`<div class="av user">👤</div><div class="bub user">${imgH}${text?esc(text).replace(/\n/g,'<br>'):''}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function addAI(text){
+  const chat=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='msg';
+  const tag=subj?`<div class="stag">${sic(subj)} ${subj}</div>`:'';
+  d.innerHTML=`<div class="av ai">🎓</div><div class="bub ai">${tag}${md(text)}</div>`;
+  chat.appendChild(d);
+  d.querySelectorAll('pre').forEach(pre=>{
+    const c=pre.querySelector('code'); if(!c) return;
+    const b=document.createElement('button');
+    b.className='copy-btn'; b.textContent='Copy';
+    b.onclick=()=>{navigator.clipboard.writeText(c.innerText);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',2000);};
+    pre.appendChild(b);
+  });
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function addErr(msg){
+  const chat=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='msg';
+  d.innerHTML=`<div class="av ai">🎓</div><div class="err-bub">❌ ${esc(msg)}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function addTyping(){
+  const chat=document.getElementById('chat');
+  const id='ty'+Date.now();
+  const d=document.createElement('div');
+  d.id=id; d.className='msg';
+  d.innerHTML=`<div class="av ai">🎓</div><div class="bub ai"><div class="typing"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;
+  chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
+  return id;
+}
+function removeTyping(id){const e=document.getElementById(id);if(e)e.remove();}
+
+// History
+function saveH(t){
+  hist.unshift({title:t.slice(0,46),msgs:[...msgs]});
+  if(hist.length>20)hist.pop();
+  localStorage.setItem('usa2',JSON.stringify(hist));
+  renderHist();
+}
+function renderHist(){
+  const el=document.getElementById('hList');
+  if(!hist.length){el.innerHTML='<div style="font-size:11.5px;color:var(--text-3);padding:2px 4px">No history yet</div>';return;}
+  el.innerHTML=hist.map((h,i)=>`<div class="h-item" onclick="loadH(${i})"><span class="h-icon">💬</span>${esc(h.title)}</div>`).join('');
+}
+function loadH(i){
+  const h=hist[i]; msgs=[...h.msgs];
+  document.getElementById('ttl').textContent=h.title;
+  const chat=document.getElementById('chat'); chat.innerHTML='';
+  msgs.forEach(m=>{
+    if(m.role==='user'){
+      const txt=m.parts.find(p=>p.text)?.text||'';
+      const img=m.parts.find(p=>p.inline_data);
+      if(img){imgMime=img.inline_data.mime_type;addUser(txt,img.inline_data.data);}
+      else addUser(txt,null);
+    }else addAI(m.parts[0]?.text||'');
+  });
+  closeSb();
+}
+
+// Input helpers
+function onK(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function rsz(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sic(s){return{Math:'🔢',Physics:'⚛️',Chemistry:'🧪',Biology:'🧬',English:'📝',Hindi:'📖',History:'🏛️',Computer:'💻'}[s]||'📚';}
+
+// Markdown
+function md(t){
+  let h=esc(t);
+  h=h.replace(/```(\w*)\n([\s\S]*?)```/g,(_,l,c)=>`<pre><code class="${l||''}">${c.trim()}</code></pre>`);
+  h=h.replace(/`([^`]+)`/g,'<code>$1</code>');
+  h=h.replace(/^### (.+)$/gm,'<h3>$1</h3>');
+  h=h.replace(/^## (.+)$/gm,'<h2>$1</h2>');
+  h=h.replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  h=h.replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>');
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  h=h.replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>');
+  h=h.replace(/^---$/gm,'<hr style="border:none;border-top:1px solid var(--border);margin:9px 0">');
+  h=h.replace(/^[\*\-] (.+)$/gm,'<li>$1</li>');
+  h=h.replace(/^\d+\. (.+)$/gm,'<oli>$1</oli>');
+  h=h.replace(/(<li>[\s\S]*?<\/li>)+/g,m=>`<ul>${m}</ul>`);
+  h=h.replace(/(<oli>[\s\S]*?<\/oli>)+/g,m=>`<ol>${m.replace(/<\/?oli>/g,x=>x.replace('oli','li'))}</ol>`);
+  h=h.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank">$1</a>');
+  h=h.replace(/\n\n/g,'</p><p>');
+  h=h.replace(/\n/g,'<br>');
+  if(!h.match(/^<(h[1-3]|ul|ol|pre|blockquote)/)) h='<p>'+h+'</p>';
+  h=h.replace(/<p>(<h[1-6]|<ul|<ol|<pre|<blockquote|<hr)/g,'$1');
+  h=h.replace(/<p><\/p>/g,'');
+  return h;
+}
+</script>
+</body>
+</html>
